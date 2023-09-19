@@ -21,6 +21,24 @@ val room = LiveKit.create(
 )
 ```
 
+By default, the audio format is 16-bit PCM encoding. This can be checked against the `AudioSamples.getAudioFormat()` value, conforming to the encoding values in android's `AudioFormat` class, such as [AudioFormat.ENCODING_PCM_16BIT](https://developer.android.com/reference/android/media/AudioFormat#ENCODING_PCM_16BIT). For example, with the default 16-bit format:
+
+```
+fun ByteArray.getShort(byteIndex: Int): Short {
+    val b1 = (get(byteIndex) and 0xFF.toByte()).toInt()
+    val b2 = (get(byteIndex + 1) and 0xFF.toByte()).toInt()
+
+    return ((b1 shl 8) or (b2)).toShort()
+}
+
+fun processAudioData(audioData: ByteArray) {
+    for (i in audioData.indices step 2) {
+        val value = audioData.getShort(i)
+        // ...
+    }
+}
+```
+
 ## Capturing from Remote Audio Source
 
 There's two ways to capture the remote audio data: mixed and individual tracks. Mixed audio data contains all the audio from all remote participants and is what the client will eventually playback. Individual track data contains the data for only a single track, if you want to capture the audio data for a specific participant.
@@ -46,6 +64,24 @@ val room = LiveKit.create(
 )
 ```
 
+By default, the audio format is 16-bit PCM encoding. This can be checked against the `AudioSamples.getAudioFormat()` value, conforming to the encoding values in android's `AudioFormat` class, such as [AudioFormat.ENCODING_PCM_16BIT](https://developer.android.com/reference/android/media/AudioFormat#ENCODING_PCM_16BIT). For example, with the default 16-bit format:
+
+```
+fun ByteArray.getShort(byteIndex: Int): Short {
+    val b1 = (get(byteIndex) and 0xFF.toByte()).toInt()
+    val b2 = (get(byteIndex + 1) and 0xFF.toByte()).toInt()
+
+    return ((b1 shl 8) or (b2)).toShort()
+}
+
+fun processAudioData(audioData: ByteArray) {
+    for (i in audioData.indices step 2) {
+        val value = audioData.getShort(i)
+        // ...
+    }
+}
+```
+
 ### Individual Track Audio
 
 The audio for a specific remote track can be accessed through the `addSink` method on `RemoteAudioTrack`.
@@ -62,4 +98,15 @@ val audioTrackSink = object: AudioTrackSink {
     }
 }
 remoteAudioTrack.addSink(audioTrackSink)
+```
+
+By default, the audio format is 16-bit PCM encoding. This can be checked against the `bitsPerSample` value, which should be 16 for 16-bit PCM encoding. For example, with the default 16-bit format:
+
+```
+fun processAudioData(audioData: ByteBuffer) {
+    while(audioData.hasRemaining()) {
+        val value = audioData.getShort()
+        // ...
+    }
+}
 ```
